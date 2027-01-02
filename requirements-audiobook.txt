@@ -1,0 +1,15 @@
+# GPU-only stack for the Arabic audiobook feature (Tashkeel-v4 diacritizer +
+# SILMA zero-shot TTS + voice reference). These need a GPU and a Hugging Face
+# token (HF_TOKEN); they are intentionally NOT in requirements-app.txt so a
+# CPU-only deployment of the RAG app stays light. Install with the Docker GPU
+# profile, or pip install -r requirements-audiobook.txt on a GPU host.
+#
+# numpy and pillow pins match the notebook so SILMA's audio pipeline is stable.
+silma_tts
+transformers>=4.40
+datasets>=2.19
+accelerate
+soundfile>=0.12
+beautifulsoup4>=4.12
+numpy==2.1.3
+pillow==13.0.0

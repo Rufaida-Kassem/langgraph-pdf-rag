@@ -1,0 +1,55 @@
+services:
+  app:
+    build:
+      context: .
+      args:
+        OCR_PACKAGES: ${OCR_PACKAGES:-tesseract-ocr-eng}
+    env_file: .env
+    volumes:
+      - app-data:/data
+    ports:
+      - "127.0.0.1:8501:8501"   # this computer only; visitors come through Caddy
+    restart: unless-stopped
+
+  # GPU build for the Arabic audiobook (Tashkeel diacritizer + SILMA TTS).
+  # Start with: docker compose --profile gpu --build up -d
+  gpu:
+    build:
+      context: .
+      args:
+        OCR_PACKAGES: ${OCR_PACKAGES:-tesseract-ocr-eng}
+        INSTALL_AUDIOBOOK: "1"
+    profiles: [gpu]
+    env_file: .env
+    environment:
+      - HF_TOKEN=${HF_TOKEN}
+    volumes:
+      - app-data:/data
+    ports:
+      - "127.0.0.1:8501:8501"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  # Public server: adds HTTPS for DOMAIN. Start with: docker compose --profile public up -d
+  caddy:
+    image: caddy:2
+    profiles: [public]
+    command: caddy reverse-proxy --from ${DOMAIN:-localhost} --to app:8501
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy-data:/data
+    depends_on:
+      - app
+    restart: unless-stopped
+
+volumes:
+  app-data:
+  caddy-data:

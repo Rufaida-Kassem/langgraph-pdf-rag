@@ -1,0 +1,3 @@
+# Everything the Streamlit web app needs, on top of requirements.txt.
+# Tesseract is installed separately (see Dockerfile / README).
+-r requirements.txt

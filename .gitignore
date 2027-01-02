@@ -1,0 +1,13 @@
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+# Index, OCR cache and uploaded-file artifacts
+chroma_db/
+ocr_cache/
+data/
